@@ -1,0 +1,189 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ProjectVisual from '../components/ProjectVisual.astro';
+import AutomationDemo from '../components/demo/AutomationDemo';
+import TimeCalculator from '../components/TimeCalculator';
+import ContactForm from '../components/ContactForm';
+import { site, services, process } from '../data/site';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="pitch">
+        <h1>{site.headline}</h1>
+        <p>{site.intro}</p>
+        <div class="actions">
+          <a class="button" href="#contact">Tell me what to automate</a>
+          <a class="button ghost" href="#work">See my work</a>
+        </div>
+      </div>
+      <AutomationDemo client:load />
+    </div>
+  </section>
+
+  <section class="section" id="work">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Selected work</h2>
+        <p>What was slow, what I built, and what changed.</p>
+      </div>
+      <div class="projects">
+        {
+          projects.map(({ id, data }) => (
+            <article>
+              <a href={`/work/${id}`}>
+                <ProjectVisual kind={data.visual} />
+                <h3>{data.title}</h3>
+              </a>
+              <p>{data.summary}</p>
+              <p class="meta">
+                {data.kind}
+                {data.sample && <span>Sample project</span>}
+              </p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section concrete">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>What is one repeated task costing you?</h2>
+        <p>Pick something your team does by hand every week.</p>
+      </div>
+      <TimeCalculator client:visible />
+    </div>
+  </section>
+
+  <section class="section" id="services">
+    <div class="wrap">
+      <div class="section-head"><h2>How I can help</h2></div>
+      <div class="services">
+        {
+          services.map((service) => (
+            <div class="service">
+              <h3>{service.title}</h3>
+              <p>{service.text}</p>
+              <ul>{service.examples.map((example) => <li>{example}</li>)}</ul>
+            </div>
+          ))
+        }
+      </div>
+      <h2 class="process-title">What working together looks like</h2>
+      <ol class="process">
+        {
+          process.map((step) => (
+            <li>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section concrete" id="about">
+    <div class="wrap about">
+      <div class="portrait">
+        <svg viewBox="0 0 400 440" role="img" aria-label="Placeholder for a portrait photo">
+          <rect width="400" height="440" fill="#ffe100"></rect>
+          <path d="M50 440c0-104 58-156 150-156s150 52 150 156z" fill="#111110"></path>
+          <path d="M164 230h72v76c-20 22-52 22-72 0z" fill="#bdbdb6"></path>
+          <ellipse cx="200" cy="178" rx="70" ry="84" fill="#d8d8d2"></ellipse>
+          <path d="M126 176c-8-70 28-104 78-104 54 0 80 38 70 104-10-34-28-52-52-56-34 16-74 14-96 56z" fill="#111110"></path>
+        </svg>
+      </div>
+      <div>
+        <h2>About me</h2>
+        {site.about.map((text) => <p>{text}</p>)}
+        <h3>Tools I use</h3>
+        <ul class="tools">{site.tools.map((tool) => <li>{tool}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section dark" id="contact">
+    <div class="wrap contact-grid">
+      <div>
+        <h2>Tell me what to automate</h2>
+        <p>Describe the task in your own words. I will tell you honestly whether software is the right fix.</p>
+        <p>Prefer email? <a href={`mailto:${site.email}`}>{site.email}</a></p>
+      </div>
+      <ContactForm client:load email={site.email} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { background: var(--yellow); padding-block: clamp(28px, 4.5vw, 64px) clamp(48px, 6vw, 88px); }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+  .pitch > p { margin-top: 22px; max-width: 32rem; font-size: 1.2rem; line-height: 1.5; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+
+  .projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(40px, 5vw, 64px) clamp(24px, 3vw, 40px); }
+  .projects article:first-child {
+    grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto 1fr; column-gap: clamp(28px, 4vw, 56px);
+  }
+  .projects article:first-child > a { display: contents; }
+  .projects article:first-child :global(svg) { grid-row: 1 / -1; }
+  .projects article:first-child > :not(a), .projects article:first-child h3 { grid-column: 2; }
+  .projects article:first-child h3 { align-self: end; margin-top: 0; font-size: clamp(1.7rem, 2.8vw, 2.4rem); }
+  .projects a { text-decoration: none; }
+  .projects a:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; }
+  .projects h3 { margin-top: 20px; font-size: 1.55rem; }
+  .projects p { margin-top: 10px; color: var(--soft); }
+  .projects .meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.95rem; color: var(--ink); font-weight: 500; }
+  .meta span { color: var(--soft); font-weight: 400; }
+
+  .services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px clamp(28px, 4vw, 56px); }
+  .service { border-top: 2px solid var(--ink); padding-top: 20px; }
+  .service p { margin-block: 12px 18px; color: var(--soft); }
+  .service li { padding-block: 9px; border-top: 1px solid var(--line); }
+
+  .process-title { margin-top: clamp(64px, 8vw, 104px); margin-bottom: 40px; font-size: clamp(1.5rem, 2.4vw, 2rem); }
+  .process { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .process li { position: relative; padding: 32px 28px 0 0; }
+  .process li::before { content: ''; position: absolute; inset: 8px 0 auto; height: 2px; background: var(--ink); }
+  .process li:last-child::before { right: 100%; }
+  .process li::after {
+    content: ''; position: absolute; left: 0; top: 0; width: 18px; height: 18px; border-radius: 50%;
+    background: var(--yellow); border: 2px solid var(--ink);
+  }
+  .process p { margin-top: 8px; color: var(--soft); }
+
+  .about { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+  .portrait svg { display: block; width: 100%; height: auto; }
+  .about p { margin-top: 18px; max-width: 62ch; }
+  .about h3 { margin-top: 32px; font-size: 1.1rem; letter-spacing: 0; }
+  .tools { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 10px; }
+
+  .contact-grid { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); gap: 40px clamp(32px, 7vw, 112px); }
+  .contact-grid > div p { margin-top: 18px; color: #d8d8d2; max-width: 30rem; }
+  .contact-grid a { color: var(--yellow); overflow-wrap: anywhere; }
+
+  @media (max-width: 1000px) {
+    .hero-grid { grid-template-columns: minmax(0, 1fr); }
+    .pitch { max-width: 40rem; }
+  }
+  @media (max-width: 760px) {
+    .services, .about, .contact-grid, .projects { grid-template-columns: minmax(0, 1fr); }
+    .projects article:first-child { display: block; }
+    .projects article:first-child > a { display: block; }
+    .projects article:first-child h3, .projects h3 { margin-top: 18px; font-size: 1.55rem; }
+    .portrait { max-width: 260px; }
+    .process { grid-template-columns: minmax(0, 1fr); }
+    .process li { padding: 0 0 30px 38px; }
+    .process li:last-child { padding-bottom: 0; }
+    .process li::before { inset: 4px auto -4px 8px; width: 2px; height: auto; }
+    .process li:last-child::before { display: none; }
+    .process li::after { top: 4px; }
+  }
+</style>

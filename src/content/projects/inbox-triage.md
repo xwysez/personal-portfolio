@@ -1,0 +1,27 @@
+---
+title: Support inbox that sorts itself
+summary: Reads each customer email, finds the order it refers to and drafts a reply for a person to approve.
+kind: AI automation
+order: 1
+visual: inbox
+tools: [Claude API, n8n, Node.js, PostgreSQL]
+sample: true
+---
+
+## The problem
+
+A small online shop answers every email by hand. Refunds, delivery questions and sales leads all land in one inbox, and urgent messages wait behind routine ones.
+
+## What I built
+
+A workflow that reads each new message, labels it by topic and urgency, and looks up the matching order. It then writes a draft reply using the shop's own policies. Nothing is sent until someone on the team approves it.
+
+## Key decisions
+
+- **A person approves every reply.** Refunds involve money, so the AI prepares the answer and never sends it alone.
+- **Uncertain messages are flagged.** When the system can't match an order, it says so and hands the email over.
+- **Every step is logged.** The team can see what the AI read and why it chose a label.
+
+## The result
+
+Add your measured result here, such as response time before and after, or hours saved each week. If you have no numbers yet, use a sentence from the client or describe what changed.

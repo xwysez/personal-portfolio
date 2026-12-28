@@ -1,0 +1,65 @@
+:root {
+  color-scheme: light;
+  --yellow: #ffe100;
+  --ink: #111110;
+  --soft: #55554f;
+  --paper: #ffffff;
+  --concrete: #ecece8;
+  --line: #d0d0ca;
+  --panel: #171716;
+  --panel-2: #242422;
+  --panel-line: #3d3d39;
+  --panel-soft: #b5b5ad;
+  --radius: 6px;
+}
+
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 17px/1.55 'Hanken Grotesk Variable', 'Helvetica Neue', Arial, sans-serif;
+  overflow-x: clip;
+}
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+h1, h2, h3 { line-height: 1.08; letter-spacing: -0.022em; font-weight: 600; text-wrap: balance; }
+h1 { font-size: clamp(2.3rem, 4.3vw, 3.7rem); }
+h2 { font-size: clamp(1.8rem, 3.2vw, 2.75rem); }
+h3 { font-size: 1.35rem; }
+a { color: inherit; text-underline-offset: 0.2em; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.dark :focus-visible { outline-color: var(--yellow); }
+
+.wrap { width: min(1240px, 100% - clamp(32px, 8vw, 112px)); margin-inline: auto; }
+.section { padding-block: clamp(64px, 9vw, 120px); }
+.concrete { background: var(--concrete); }
+.dark { background: var(--ink); color: #fff; }
+.section-head { max-width: 40rem; margin-bottom: clamp(32px, 4vw, 56px); }
+.section-head p { margin-top: 14px; color: var(--soft); }
+
+.button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 10px 22px;
+  border: 1.5px solid var(--ink); border-radius: var(--radius);
+  background: var(--ink); color: #fff;
+  font-weight: 600; text-decoration: none;
+  transition: background 0.15s, color 0.15s;
+}
+.button:hover { background: #3a3a36; }
+.button.ghost { background: transparent; color: var(--ink); }
+.button.ghost:hover { background: var(--ink); color: #fff; }
+.button.accent { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
+.button.accent:hover { background: #fff; border-color: #fff; }
+
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 16px; top: 16px; z-index: 20; background: #fff; padding: 10px 16px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

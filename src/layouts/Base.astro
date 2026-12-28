@@ -1,0 +1,71 @@
+---
+import '@fontsource-variable/hanken-grotesk';
+import '../styles/global.css';
+import { site } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description = site.description } = Astro.props;
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.role}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta name="theme-color" content="#ffe100" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {site.draft && <meta name="robots" content="noindex" />}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap bar">
+        <a class="name" href="/">{site.name}</a>
+        <nav aria-label="Main">
+          <a class="opt" href="/#work">Work</a>
+          <a class="opt" href="/#services">Services</a>
+          <a class="opt" href="/#about">About</a>
+          <a class="cta" href="/#contact">Contact</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="dark">
+      <div class="wrap foot">
+        <span>© {new Date().getFullYear()} {site.name}</span>
+        <ul>
+          {site.links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+          <li><a href={`mailto:${site.email}`}>Email</a></li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  header { position: sticky; top: 0; z-index: 10; background: var(--yellow); }
+  .bar { display: flex; align-items: center; justify-content: space-between; min-height: 68px; gap: 20px; }
+  .name { font-weight: 700; font-size: 1.1rem; text-decoration: none; white-space: nowrap; }
+  nav { display: flex; align-items: center; gap: clamp(6px, 2vw, 20px); }
+  nav a { padding: 10px 8px; text-decoration: none; font-weight: 500; }
+  nav a:hover { text-decoration: underline; }
+  nav .cta { border: 1.5px solid var(--ink); border-radius: var(--radius); padding: 8px 16px; font-weight: 600; }
+  nav .cta:hover { background: var(--ink); color: #fff; text-decoration: none; }
+  .foot {
+    display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between;
+    padding-block: 28px; border-top: 1px solid var(--panel-line); color: var(--panel-soft); font-size: 0.95rem;
+  }
+  .foot ul { display: flex; gap: 24px; }
+  .foot a { display: inline-block; padding-block: 8px; }
+  .foot span { padding-block: 8px; }
+  .foot a:hover { color: #fff; }
+  @media (max-width: 620px) { nav .opt { display: none; } }
+</style>
