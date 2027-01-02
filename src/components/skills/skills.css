@@ -1,0 +1,36 @@
+.skills { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); }
+.skills-groups { display: grid; gap: 30px; }
+.skills-group h3 { margin-bottom: 14px; }
+.skills-group ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.skills-group button {
+  display: grid; justify-items: center; align-content: center; gap: 12px; width: 100%; min-height: 122px; padding: 14px 6px;
+  border: 0; border-radius: 16px; background: #fff; font-weight: 550; font-size: 1rem; line-height: 1.2;
+  transition: transform 0.2s, background 0.2s, color 0.2s;
+}
+.skills-group button:hover { transform: translateY(-4px); }
+.skills-group button[aria-pressed='true'] { box-shadow: inset 0 0 0 2.5px var(--ink); }
+.skills-group .logo { width: 42px; height: 42px; }
+
+.skills-proof { position: sticky; top: 96px; align-self: start; border-radius: 24px; padding: clamp(26px, 3vw, 40px); min-height: 400px; }
+.skills-proof > div { animation: proof-in 0.35s ease-out; }
+.skills-badge { display: grid; place-items: center; width: 108px; aspect-ratio: 1; margin-bottom: 28px; border-radius: 26px; background: #fff; }
+.skills-badge .logo { width: 58%; }
+.skills-proof strong { font-size: 2rem; font-stretch: 114%; line-height: 1.1; }
+.skills-proof p { margin-top: 14px; color: var(--night-soft); }
+.skills-proof li { padding-block: 10px; border-bottom: 1px solid var(--night-line); line-height: 1.35; }
+.skills-proof li:last-child { border: 0; }
+.skills-proof a:hover { color: var(--rose); }
+@keyframes proof-in { from { opacity: 0; transform: translateY(10px); } }
+
+@media (max-width: 860px) {
+  .skills { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .skills-group ul { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+  .skills-group button { min-height: 104px; font-size: 0.95rem; }
+  /* Stays in view at the bottom of the section, so a tap always shows its answer. */
+  .skills-proof { top: auto; bottom: 12px; min-height: 0; padding: 16px; border-radius: 18px; z-index: 2; }
+  .skills-proof > div { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 16px; }
+  .skills-badge { width: 56px; margin: 0; border-radius: 14px; }
+  .skills-proof strong { font-size: 1.2rem; }
+  .skills-proof p { margin: 0; font-size: 0.95rem; }
+  .skills-proof li { padding: 3px 0; border: 0; font-size: 0.95rem; }
+}

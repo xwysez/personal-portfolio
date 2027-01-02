@@ -1,5 +1,5 @@
 ---
-import '@fontsource-variable/hanken-grotesk';
+import '@fontsource-variable/archivo/wdth.css';
 import '../styles/global.css';
 import { site } from '../data/site';
 
@@ -20,18 +20,18 @@ const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.rol
     <meta name="description" content={description} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta name="theme-color" content="#ffe100" />
+    <meta name="theme-color" content="#1c1020" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {site.draft && <meta name="robots" content="noindex" />}
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header>
+    <header class="dark">
       <div class="wrap bar">
         <a class="name" href="/">{site.name}</a>
         <nav aria-label="Main">
-          <a class="opt" href="/#work">Work</a>
-          <a class="opt" href="/#services">Services</a>
+          <a href="/#work">Work</a>
+          <a class="opt" href="/#skills">Skills</a>
           <a class="opt" href="/#about">About</a>
           <a class="cta" href="/#contact">Contact</a>
         </nav>
@@ -51,17 +51,16 @@ const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.rol
 </html>
 
 <style>
-  header { position: sticky; top: 0; z-index: 10; background: var(--yellow); }
-  .bar { display: flex; align-items: center; justify-content: space-between; min-height: 68px; gap: 20px; }
-  .name { font-weight: 700; font-size: 1.1rem; text-decoration: none; white-space: nowrap; }
-  nav { display: flex; align-items: center; gap: clamp(6px, 2vw, 20px); }
+  header { position: sticky; top: 0; z-index: 10; }
+  .bar { display: flex; align-items: center; justify-content: space-between; min-height: 72px; gap: 20px; }
+  .name { padding-block: 10px; font-weight: 700; font-stretch: 112%; font-size: 1.1rem; text-decoration: none; white-space: nowrap; }
+  nav { display: flex; align-items: center; gap: clamp(4px, 2vw, 20px); }
   nav a { padding: 10px 8px; text-decoration: none; font-weight: 500; }
-  nav a:hover { text-decoration: underline; }
-  nav .cta { border: 1.5px solid var(--ink); border-radius: var(--radius); padding: 8px 16px; font-weight: 600; }
-  nav .cta:hover { background: var(--ink); color: #fff; text-decoration: none; }
+  nav a:hover { color: var(--rose); }
+  nav .cta { border: 1.5px solid currentColor; border-radius: 999px; padding: 8px 18px; font-weight: 600; }
   .foot {
     display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between;
-    padding-block: 28px; border-top: 1px solid var(--panel-line); color: var(--panel-soft); font-size: 0.95rem;
+    padding-block: 28px; border-top: 1px solid var(--night-line); color: var(--night-soft); font-size: 0.95rem;
   }
   .foot ul { display: flex; gap: 24px; }
   .foot a { display: inline-block; padding-block: 8px; }

@@ -1,9 +1,16 @@
 ---
 title: Support inbox that sorts itself
+tagline: The inbox that sorts itself
 summary: Reads each customer email, finds the order it refers to and drafts a reply for a person to approve.
+points:
+  - Labels every message by topic and urgency
+  - Looks up the matching order
+  - Drafts a reply for a person to approve
 kind: AI automation
+role: Design, build and testing
 order: 1
-visual: inbox
+color: '#ff9d73'
+placeholder: inbox
 tools: [Claude API, n8n, Node.js, PostgreSQL]
 sample: true
 ---
@@ -24,4 +31,4 @@ A workflow that reads each new message, labels it by topic and urgency, and look
 
 ## The result
 
-Add your measured result here, such as response time before and after, or hours saved each week. If you have no numbers yet, use a sentence from the client or describe what changed.
+Add your measured result here, such as response time before and after, or hours saved each week. If you have no numbers yet, describe what changed for the people using it.

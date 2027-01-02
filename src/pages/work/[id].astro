@@ -1,7 +1,8 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import ProjectVisual from '../../components/ProjectVisual.astro';
+import Devices from '../../components/projects/Devices';
+import { projectGallery, projectScreens } from '../../lib/images';
 
 export async function getStaticPaths() {
   const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
@@ -14,63 +15,89 @@ export async function getStaticPaths() {
 const { project, next } = Astro.props;
 const { data } = project;
 const { Content } = await render(project);
+const screens = await projectScreens(project.id);
+const gallery = await projectGallery(project.id);
 ---
 
 <Base title={data.title} description={data.summary}>
   <article>
-    <div class="top">
+    <div class="top" style={`--ad: ${data.color}`}>
       <div class="wrap top-grid">
         <div>
           <a class="back" href="/#work">All work</a>
           <h1>{data.title}</h1>
           <p>{data.summary}</p>
+          {(data.demoUrl || data.codeUrl) && (
+            <div class="actions">
+              {data.demoUrl && <a class="button" href={data.demoUrl}>Open the live demo</a>}
+              {data.codeUrl && <a class="button ghost" href={data.codeUrl}>View the code</a>}
+            </div>
+          )}
         </div>
-        <ProjectVisual kind={data.visual} />
+        <Devices title={data.title} screens={screens} placeholder={data.placeholder} />
       </div>
     </div>
-    <div class="wrap body">
-      <aside>
-        <h2>Type</h2>
-        <p>{data.kind}</p>
-        <h2>Built with</h2>
-        <ul>{data.tools.map((tool) => <li>{tool}</li>)}</ul>
-        {data.demoUrl && <a class="button" href={data.demoUrl}>Open the demo</a>}
-        {data.codeUrl && <a class="button ghost" href={data.codeUrl}>View the code</a>}
-        {data.sample && <p class="sample">This is a sample project, shown as a placeholder.</p>}
-      </aside>
-      <div class="prose"><Content /></div>
+
+    <div class="sheet">
+      <div class="wrap body">
+        <aside>
+          <h2>Type</h2>
+          <p>{data.kind}</p>
+          <h2>My role</h2>
+          <p>{data.role}</p>
+          <h2>Built with</h2>
+          <ul>{data.tools.map((tool) => <li>{tool}</li>)}</ul>
+          {data.sample && <p>This is a sample project, shown as a placeholder.</p>}
+        </aside>
+        <div class="prose"><Content /></div>
+      </div>
+
+      {(gallery.length > 0 || data.sample) && (
+        <div class="wrap gallery">
+          {gallery.map((image, i) => <img {...image} alt={`${data.title}, screenshot ${i + 1}`} loading="lazy" />)}
+          {gallery.length === 0 && ['gallery-1.png', 'gallery-2.png'].map((file) => <div class="empty">Your screenshot: {file}</div>)}
+        </div>
+      )}
     </div>
   </article>
-  <section class="concrete next">
-    <div class="wrap">
-      <a href={`/work/${next.id}`}><span>Next project</span><strong>{next.data.title}</strong></a>
-      <a class="button" href="/#contact">Tell me what to automate</a>
-    </div>
+
+  <section class="next" style={`--ad: ${next.data.color}`}>
+    <a class="wrap" href={`/work/${next.id}`}>
+      <span>Next project</span>
+      <strong>{next.data.title}</strong>
+    </a>
   </section>
 </Base>
 
 <style>
-  .top { background: var(--yellow); padding-block: clamp(24px, 4vw, 56px) clamp(40px, 5vw, 72px); }
-  .top-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
-  .top h1 { margin-block: 14px 20px; }
+  .top { background: var(--ad); padding-block: clamp(24px, 4vw, 56px) clamp(64px, 8vw, 112px); overflow: clip; }
+  .top-grid { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); gap: clamp(48px, 7vw, 104px); align-items: center; }
+  .top h1 { margin-block: 14px 20px; font-size: clamp(2.3rem, 4.6vw, 4rem); }
   .top p { font-size: 1.2rem; max-width: 32rem; }
-  .back { display: inline-block; padding-block: 10px; font-weight: 500; }
-  .body { display: grid; grid-template-columns: 220px minmax(0, 68ch); gap: clamp(32px, 7vw, 112px); padding-block: clamp(48px, 7vw, 96px); }
-  aside h2 { font-size: 1rem; letter-spacing: 0; margin-bottom: 4px; }
+  .back { display: inline-block; padding-block: 10px; font-weight: 550; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
+  .sheet { background: var(--paper); padding-block: clamp(48px, 7vw, 96px); }
+  .body { display: grid; grid-template-columns: 220px minmax(0, 68ch); gap: clamp(32px, 7vw, 112px); }
+  aside h2 { font-size: 1rem; letter-spacing: 0; font-stretch: 100%; margin-bottom: 4px; }
   aside p, aside ul { color: var(--soft); margin-bottom: 24px; }
-  aside .button { margin-bottom: 12px; }
-  .sample { font-size: 0.95rem; }
-  .prose :global(h2) { font-size: 1.7rem; margin-block: 44px 14px; }
+  .prose :global(h2) { font-size: 1.75rem; margin-block: 44px 14px; }
   .prose :global(h2:first-child) { margin-top: 0; }
   .prose :global(li) { padding-block: 14px; border-top: 1px solid var(--line); }
   .prose :global(li strong) { display: block; }
-  .next { padding-block: clamp(36px, 5vw, 64px); }
-  .next .wrap { display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: center; }
-  .next a:first-child { text-decoration: none; }
-  .next a:first-child:hover strong { text-decoration: underline; }
-  .next span { display: block; color: var(--soft); }
-  .next strong { font-size: clamp(1.4rem, 2.6vw, 2rem); font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; }
-  @media (max-width: 760px) {
-    .top-grid, .body { grid-template-columns: minmax(0, 1fr); }
+
+  .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 2vw, 28px); margin-top: clamp(48px, 6vw, 80px); }
+  .gallery img { width: 100%; height: auto; border-radius: 16px; }
+  .empty { display: grid; place-items: center; aspect-ratio: 16 / 10; padding: 16px; text-align: center; border: 2px dashed var(--line); border-radius: 16px; background: var(--blush); color: var(--soft); }
+
+  .next { background: var(--ad); }
+  .next a { display: block; padding-block: clamp(40px, 5vw, 72px); text-decoration: none; }
+  .next a:hover strong { text-decoration: underline; text-decoration-thickness: 3px; }
+  .next span { display: block; margin-bottom: 6px; }
+  .next strong { font-size: clamp(1.6rem, 3.4vw, 2.8rem); font-stretch: 116%; line-height: 1.1; letter-spacing: -0.015em; }
+
+  @media (max-width: 860px) {
+    .top-grid, .body, .gallery { grid-template-columns: minmax(0, 1fr); }
+    .top :global(.devices) { margin-left: 8%; }
   }
 </style>

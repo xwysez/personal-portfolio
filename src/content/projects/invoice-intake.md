@@ -1,9 +1,16 @@
 ---
 title: Invoices entered without typing
+tagline: From PDF to paid, without typing
 summary: Pulls the supplier, dates and totals out of PDF invoices and checks them before they reach accounting.
+points:
+  - Reads invoices in any layout
+  - Checks totals with ordinary code
+  - Stops duplicates and mismatches
 kind: AI automation
+role: Back end and AI workflow
 order: 2
-visual: invoice
+color: '#ffd36b'
+placeholder: invoice
 tools: [Python, Claude API, FastAPI, Docker]
 sample: true
 ---

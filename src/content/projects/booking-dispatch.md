@@ -1,9 +1,16 @@
 ---
 title: One schedule for the whole field team
+tagline: One schedule, zero double bookings
 summary: A booking and dispatch app that replaces a shared spreadsheet and a busy group chat.
-kind: Custom software
+points:
+  - Drag and drop weekly planning
+  - Customers only see open slots
+  - Phone view made for the field
+kind: Web app
+role: Full-stack development
 order: 3
-visual: schedule
+color: '#a8d3f0'
+placeholder: schedule
 tools: [React, TypeScript, Node.js, PostgreSQL]
 sample: true
 ---
