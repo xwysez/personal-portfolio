@@ -1,4 +1,4 @@
-.devices { position: relative; perspective: 1600px; }
+.devices { position: relative; width: 100%; perspective: 1600px; }
 .device-screen { overflow: hidden; background: #fff; }
 .device-screen img, .device-screen svg { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 

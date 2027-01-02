@@ -1,0 +1,36 @@
+.rooms-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.rooms-filters button { min-height: 46px; padding: 8px 18px; border: 1.5px solid var(--line); border-radius: 999px; background: none; font-weight: 600; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+.rooms-filters button:hover { border-color: var(--ink); }
+.rooms-filters [aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.rooms-filters span { margin-left: 4px; font-weight: 450; opacity: 0.75; }
+.rooms-more { display: grid; justify-items: center; margin-top: 28px; }
+
+.rooms { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+.room {
+  grid-column: span var(--span); view-transition-class: project;
+  display: flex; flex-direction: column; min-height: 290px; overflow: hidden;
+  border-radius: 24px; background: var(--ad); text-decoration: none;
+}
+.room.large { grid-row: span 2; }
+.room-picture { flex: 1; display: grid; place-items: center; padding: 24px 20px 26px; }
+.room .devices { width: min(52%, 300px); margin-left: 4%; }
+.room.large .devices { width: 82%; }
+.room-text { position: relative; display: flex; align-items: end; justify-content: space-between; gap: 16px; padding: 12px 22px 20px; line-height: 1.3; }
+.room-text strong { display: block; font-size: 1.15rem; font-weight: 700; }
+.room.large strong { font-size: 1.6rem; font-stretch: 112%; line-height: 1.15; margin-bottom: 4px; }
+.room-text svg {
+  flex: none; width: 44px; height: 44px; padding: 12px; border-radius: 50%; background: var(--ink);
+  fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* On hover the window turns to face you, the phone steps forward and the button wakes up. */
+.room .device-browser, .room .device-phone, .room-text svg, .room-text > span { transition: transform 0.55s cubic-bezier(0.2, 0.9, 0.2, 1), background 0.3s, stroke 0.3s; }
+.room:is(:hover, :focus-visible) .device-browser { transform: rotateY(0deg) rotateX(0deg) scale(1.07); }
+.room:is(:hover, :focus-visible) .device-phone { transform: translate(-10%, -7%) scale(1.12) rotate(-4deg); }
+.room:is(:hover, :focus-visible) .room-text svg { transform: scale(1.16) rotate(90deg); background: #fff; stroke: var(--ink); }
+.room:is(:hover, :focus-visible) .room-text > span { transform: translateX(5px); }
+
+@media (max-width: 760px) {
+  .room, .room.large { grid-column: 1 / -1; grid-row: auto; }
+  .room.large { min-height: 340px; }
+}

@@ -1,5 +1,5 @@
 // Drawn screens that stand in until real screenshots are added.
-export type PlaceholderKind = 'inbox' | 'invoice' | 'schedule';
+export type PlaceholderKind = 'inbox' | 'invoice' | 'schedule' | 'board' | 'chart' | 'chat';
 
 const INK = '#1c1020';
 const SOFT = '#776a7b';
@@ -20,7 +20,7 @@ const jobs: [day: number, slot: number, length: number, label: string, on?: bool
 ];
 
 export function DesktopPlaceholder({ kind }: { kind: PlaceholderKind }) {
-  const heading = { inbox: 'Inbox', invoice: 'Invoice 0387', schedule: 'This week' }[kind];
+  const heading = { inbox: 'Inbox', invoice: 'Invoice 0387', schedule: 'This week', board: 'New leads', chart: 'Weekly report', chat: 'Ask the handbook' }[kind];
   return (
     <svg viewBox="0 0 960 600" aria-hidden="true" fontFamily="inherit">
       <rect width="960" height="600" fill="#fff" />
@@ -36,6 +36,9 @@ export function DesktopPlaceholder({ kind }: { kind: PlaceholderKind }) {
       {kind === 'inbox' && <Inbox />}
       {kind === 'invoice' && <Invoice />}
       {kind === 'schedule' && <Schedule />}
+      {kind === 'board' && <Board />}
+      {kind === 'chart' && <Chart />}
+      {kind === 'chat' && <Chat />}
     </svg>
   );
 }
@@ -107,18 +110,82 @@ function Schedule() {
   );
 }
 
+function Board() {
+  const columns: [string, string[]][] = [
+    ['New', ['Booking', 'Pricing', 'Referral']],
+    ['Replied', ['Check-up', 'Question']],
+    ['Booked', ['Tuesday 10:00']],
+  ];
+  return (
+    <>
+      {columns.map(([name, cards], x) => (
+        <g key={name} transform={`translate(${216 + x * 242} 96)`}>
+          <rect width="228" height="474" rx="16" fill="#f8f2f5" />
+          <text x="18" y="38" fontSize="21" fontWeight="650" fill={INK}>{name}</text>
+          {cards.map((card, y) => (
+            <g key={card} transform={`translate(14 ${60 + y * 130})`}>
+              <rect width="200" height="114" rx="12" fill={x === 2 ? ROSE : '#fff'} />
+              <text x="16" y="36" fontSize="20" fontWeight="600" fill={INK}>{card}</text>
+              <rect x="16" y="56" width="150" height="9" rx="4.5" fill={x === 2 ? '#c9596e' : '#dccfd7'} />
+              <rect x="16" y="76" width="98" height="9" rx="4.5" fill={x === 2 ? '#c9596e' : '#dccfd7'} />
+            </g>
+          ))}
+        </g>
+      ))}
+    </>
+  );
+}
+
+function Chart() {
+  return (
+    <>
+      {['Orders', 'Replies', 'Visits'].map((label, i) => (
+        <g key={label} transform={`translate(${216 + i * 242} 96)`}>
+          <rect width="228" height="104" rx="14" fill={i === 0 ? '#ffd9df' : '#f8f2f5'} />
+          <text x="18" y="36" fontSize="19" fill={SOFT}>{label}</text>
+          <text x="18" y="80" fontSize="34" fontWeight="700" fill={INK}>{['312', '148', '4,060'][i]}</text>
+        </g>
+      ))}
+      <path d="M216 560h714" stroke="#dccfd7" strokeWidth="3" />
+      {[120, 168, 142, 214, 196, 262, 310].map((height, i) => (
+        <rect key={height} x={232 + i * 101} y={560 - height} width="74" height={height} rx="10" fill={i === 6 ? ROSE : '#dccfd7'} />
+      ))}
+    </>
+  );
+}
+
+function Chat() {
+  return (
+    <>
+      <rect x="520" y="100" width="410" height="72" rx="22" fill={INK} />
+      <text x="546" y="144" fontSize="21" fill="#fff">How many days off do I get?</text>
+      <rect x="216" y="196" width="520" height="226" rx="22" fill="#f8f2f5" />
+      <text x="244" y="242" fontSize="23" fontWeight="650" fill={INK}>25 days a year.</text>
+      {[0, 1, 2].map((i) => <rect key={i} x="244" y={268 + i * 26} width={[440, 410, 260][i]} height="10" rx="5" fill="#d8c9d1" />)}
+      <rect x="244" y="356" width="230" height="44" rx="22" fill={ROSE} />
+      <text x="359" y="385" textAnchor="middle" fontSize="18" fontWeight="600" fill={INK}>Handbook, page 12</text>
+      <rect x="216" y="500" width="714" height="66" rx="33" fill="#fff" stroke="#dccfd7" strokeWidth="3" />
+      <text x="248" y="541" fontSize="20" fill={SOFT}>Ask a question</text>
+      <circle cx="896" cy="533" r="22" fill={INK} />
+    </>
+  );
+}
+
 export function PhonePlaceholder({ kind }: { kind: PlaceholderKind }) {
   const [heading, button] = {
     inbox: ['Draft reply', 'Approve'],
     invoice: ['To approve', 'Approve all'],
     schedule: ['Next job', 'Start job'],
+    board: ['New lead', 'Send reply'],
+    chart: ['This week', 'Share'],
+    chat: ['Ask', 'Send'],
   }[kind];
   return (
     <svg viewBox="0 0 270 570" aria-hidden="true" fontFamily="inherit">
       <rect width="270" height="570" fill="#fff" />
       <rect x="98" y="14" width="74" height="18" rx="9" fill={INK} />
       <text x="22" y="86" fontSize="29" fontWeight="700" fill={INK}>{heading}</text>
-      {kind === 'inbox' && (
+      {(kind === 'inbox' || kind === 'board' || kind === 'chat') && (
         <>
           <rect x="20" y="112" width="190" height="92" rx="18" fill="#f1e7ec" />
           {[0, 1, 2].map((i) => <rect key={i} x="38" y={134 + i * 20} width={[146, 154, 92][i]} height="9" rx="4.5" fill="#cbb9c3" />)}
@@ -133,6 +200,10 @@ export function PhonePlaceholder({ kind }: { kind: PlaceholderKind }) {
             <text x="18" y="42" fontSize="24" fontWeight="700" fill={INK}>{sum}</text>
             <rect x="18" y="60" width={130 - i * 22} height="9" rx="4.5" fill={i === 0 ? '#d98a98' : '#d3c3cc'} />
           </g>
+        ))}
+      {kind === 'chart' &&
+        [90, 150, 120, 210, 260].map((height, i) => (
+          <rect key={height} x={22 + i * 46} y={420 - height} width="38" height={height} rx="9" fill={i === 4 ? ROSE : '#dccfd7'} />
         ))}
       {kind === 'schedule' && (
         <>

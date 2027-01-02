@@ -1,0 +1,56 @@
+.panel {
+  width: min(1080px, 100vw - 32px); max-width: none; max-height: min(720px, 100dvh - 32px); padding: 0;
+  border: 0; border-radius: 28px; overflow: hidden; background: var(--paper); color: var(--ink);
+  opacity: 0; transform: translateY(60px) scale(0.92);
+  transition: opacity 0.3s, transform 0.45s cubic-bezier(0.2, 0.9, 0.2, 1), overlay 0.45s allow-discrete, display 0.45s allow-discrete;
+}
+.panel[open] { opacity: 1; transform: none; }
+.panel::backdrop { background: rgb(28 16 32 / 0.72); backdrop-filter: blur(8px); opacity: 0; transition: opacity 0.35s, overlay 0.45s allow-discrete, display 0.45s allow-discrete; }
+.panel[open]::backdrop { opacity: 1; }
+@starting-style {
+  .panel[open] { opacity: 0; transform: translateY(60px) scale(0.92); }
+  .panel[open]::backdrop { opacity: 0; }
+}
+
+.panel-body { position: relative; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); max-height: inherit; }
+.panel-body > form { position: absolute; z-index: 2; top: 16px; right: 16px; }
+.panel-close { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: var(--ink); color: #fff; }
+.panel-close:hover { background: var(--night-line); }
+.panel-close svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+
+.shots { display: flex; flex-direction: column; background: var(--ad); }
+.shots-view { flex: 1; overflow: hidden; cursor: grab; }
+.shots-track { display: flex; height: 100%; touch-action: pan-y pinch-zoom; }
+.shot { flex: 0 0 100%; display: grid; place-items: center; height: clamp(260px, 56vh, 500px); padding: 32px; }
+.shot > div { max-width: 100%; max-height: 100%; aspect-ratio: 16 / 10; width: 100%; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 24px 48px -12px rgb(28 16 32 / 0.45); }
+.shot.phone > div { width: auto; height: 100%; aspect-ratio: 9 / 19; border: 6px solid var(--ink); border-radius: 30px; }
+.shots img, .shots svg { display: block; width: 100%; height: 100%; object-fit: contain; }
+.shot.phone img { object-fit: cover; object-position: top; }
+.shots-thumbs { display: flex; gap: 10px; padding: 0 32px 24px; overflow-x: auto; justify-content: safe center; }
+.shots-thumbs button { flex: none; width: 92px; height: 62px; padding: 0; border: 3px solid transparent; border-radius: 12px; background: #fff; overflow: hidden; opacity: 0.65; transition: opacity 0.2s; }
+.shots-thumbs button:hover, .shots-thumbs [aria-current='true'] { opacity: 1; }
+.shots-thumbs [aria-current='true'] { border-color: var(--ink); }
+.shots-thumbs span { display: block; height: 100%; pointer-events: none; }
+.shots-thumbs img { object-fit: cover; object-position: top; }
+
+.panel-text { overflow-y: auto; padding: 36px 32px 32px; }
+.panel-text > p:first-child { padding-right: 52px; color: var(--soft); }
+.panel-text h3 { margin-top: 6px; font-size: 1.85rem; font-weight: 700; font-stretch: 112%; line-height: 1.1; }
+.panel-text .panel-lead { margin-block: 14px 8px; font-size: 1.15rem; font-weight: 600; }
+.panel-points { display: grid; gap: 8px; margin-block: 18px; }
+.panel-points li { display: flex; gap: 11px; line-height: 1.4; }
+.panel-points li::before { content: ''; flex: none; width: 9px; height: 9px; margin-top: 0.42em; border-radius: 50%; background: var(--ad); box-shadow: 0 0 0 1.5px var(--ink); }
+.panel-text blockquote { margin: 0 0 18px; padding: 16px 18px; border-radius: 14px; background: var(--blush); line-height: 1.45; }
+.panel-text cite { display: block; margin-top: 6px; color: var(--soft); font-style: normal; font-size: 0.95rem; }
+.panel-text dl { display: grid; gap: 12px; padding-top: 18px; border-top: 1px solid var(--line); }
+.panel-text dt { color: var(--soft); font-size: 0.95rem; }
+.panel-text dd { font-weight: 550; }
+.panel-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+
+@media (max-width: 760px) {
+  .panel-body { display: block; overflow-y: auto; }
+  .panel-text { overflow: visible; padding: 26px 22px; }
+  .panel-text > p:first-child { padding: 0; }
+  .shot { height: 300px; padding: 24px 20px 18px; }
+  .shots-thumbs { padding: 0 20px 18px; }
+}

@@ -1,4 +1,8 @@
+/* A project's card grows into its page, and the page's footer link grows into the next one. */
 @view-transition { navigation: auto; }
+::view-transition-group(*) { animation-duration: 0.5s; animation-timing-function: cubic-bezier(0.3, 0.8, 0.2, 1); }
+::view-transition-old(.project), ::view-transition-new(.project) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+::view-transition-group(island) { z-index: 5; }
 
 :root {
   color-scheme: light;
@@ -16,7 +20,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
-html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; scrollbar-gutter: stable; }
+html:has(dialog[open]) { overflow: hidden; }
 body {
   margin: 0;
   background: var(--night);
@@ -37,8 +42,17 @@ button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .dark :focus-visible { outline-color: var(--rose); }
 
-.wrap { width: min(1240px, 100% - clamp(32px, 8vw, 112px)); margin-inline: auto; }
-.section { padding-block: clamp(64px, 8vw, 116px); background: var(--paper); }
+main { overflow-x: clip; }
+
+/* Kept fairly narrow so related controls stay a short mouse move apart. */
+.wrap { width: min(1080px, 100% - clamp(32px, 8vw, 112px)); margin-inline: auto; }
+/* Each section is a sheet with rounded shoulders that slides over the one before it. */
+.section {
+  --sheet: clamp(28px, 4vw, 48px);
+  position: relative; margin-top: calc(var(--sheet) * -1);
+  padding-block: clamp(84px, 8vw, 112px) calc(clamp(64px, 7vw, 96px) + var(--sheet));
+  border-radius: var(--sheet) var(--sheet) 0 0; background: var(--paper);
+}
 .section.blush { background: var(--blush); }
 .dark, .section.dark { background: var(--night); color: #fff; }
 .section-head { max-width: 44rem; margin-bottom: clamp(28px, 4vw, 52px); }
@@ -51,8 +65,9 @@ button { cursor: pointer; }
   border: 1.5px solid var(--ink); border-radius: 999px;
   background: var(--ink); color: #fff;
   font-weight: 600; text-decoration: none;
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.25s;
 }
+.button:hover { transform: translateY(-2px); }
 .button:hover { background: var(--night-line); }
 .button.ghost { background: transparent; color: inherit; border-color: currentColor; }
 .button.accent { background: var(--rose); border-color: var(--rose); color: var(--ink); }
@@ -62,15 +77,39 @@ button { cursor: pointer; }
 .skip:focus { left: 16px; top: 16px; z-index: 20; background: #fff; color: var(--ink); padding: 10px 16px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* Sections rise gently as they scroll in. Browsers without support just show them. */
+/*
+ * Parts marked .reveal play in when they scroll into view, and again on the next visit.
+ * The script in Base.astro adds .in; without JavaScript everything is simply visible.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .js .reveal, .js .reveal .room {
+    transition: opacity 0.8s ease-out, transform 0.95s cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: var(--delay, 0s);
+  }
+  .js .reveal:not(.in) { opacity: 0; transform: translateY(90px); }
+  .js .reveal.left:not(.in) { transform: translateX(-110px); }
+  .js .reveal.right:not(.in) { transform: translateX(110px); }
+  /* Narrow screens have no room for sideways travel. */
+  @media (max-width: 860px) {
+    .js .reveal:is(.left, .right):not(.in) { transform: translateY(90px); }
+  }
+  .js .reveal.cards:not(.in) { transform: none; }
+  .js .reveal.cards:not(.in) .room { opacity: 0; transform: translateY(130px) rotate(3deg) scale(0.88); }
+  .reveal:nth-child(2), .reveal .room:nth-child(2) { --delay: 0.14s; }
+  .reveal:nth-child(3), .reveal .room:nth-child(3) { --delay: 0.28s; }
+  .hero .reveal:nth-child(2) { --delay: 0.2s; }
+}
+
+/* The section being left shrinks back as the next one covers it, where browsers can link that to scrolling. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+    .recede { animation: recede linear both; animation-timeline: view(); animation-range: exit 45% exit 100%; }
   }
 }
-@keyframes rise { from { opacity: 0.15; transform: translateY(44px); } }
+@keyframes recede { to { opacity: 0.25; transform: scale(0.94); } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

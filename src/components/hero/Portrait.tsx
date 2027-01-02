@@ -1,15 +1,13 @@
 import { useRef, type PointerEvent } from 'react';
 import type { Picture } from '../../lib/images';
-import Logo, { type LogoData } from '../Logo';
 
 interface Props {
   name: string;
   photo?: Picture;
-  logos: LogoData[];
 }
 
-/** The portrait card and its logos drift at different depths as the pointer moves. */
-export default function Portrait({ name, photo, logos }: Props) {
+/** The portrait tilts and its backing drifts the other way as the pointer moves. */
+export default function Portrait({ name, photo }: Props) {
   const stage = useRef<HTMLDivElement>(null);
 
   // Written straight to CSS variables, so moving the pointer never re-renders React.
@@ -30,13 +28,6 @@ export default function Portrait({ name, photo, logos }: Props) {
       <div className="portrait-card">
         {photo ? <img {...photo} alt={`Portrait of ${name}`} /> : <Placeholder />}
       </div>
-      {logos.map((logo, index) => (
-        <div className={`portrait-chip chip-${index}`} key={logo.name}>
-          <div>
-            <Logo {...logo} />
-          </div>
-        </div>
-      ))}
     </div>
   );
 }

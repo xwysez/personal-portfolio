@@ -3,21 +3,23 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 const projects = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
+  loader: glob({ pattern: '**/[^_]*.md', base: './src/content/projects' }),
   schema: z.object({
     title: z.string(),
-    // The big line on the project's ad. Keep it under about 8 words.
+    // The opening line in the project's panel. Keep it under about 8 words.
     tagline: z.string(),
     summary: z.string(),
     points: z.array(z.string()).max(3),
     kind: z.string(),
     role: z.string(),
+    // Set this for client work. It puts the project under the "Client work" filter.
+    client: z.string().optional(),
+    quote: z.object({ text: z.string(), by: z.string() }).optional(),
     order: z.number(),
-    // Background of the ad. Pick a light colour: the text on it is dark.
+    // Background of the card. Pick a light colour: the text on it is dark.
     color: z.string().regex(/^#[0-9a-f]{6}$/i),
     // Drawn screen used until real screenshots are added.
-    placeholder: z.enum(['inbox', 'invoice', 'schedule']).default('inbox'),
-    // Names must match src/data/skills.ts to be linked in the skills section.
+    placeholder: z.enum(['inbox', 'invoice', 'schedule', 'board', 'chart', 'chat']).default('inbox'),
     tools: z.array(z.string()),
     // Shows a "Sample project" label. Remove it once the project is real.
     sample: z.boolean().default(false),

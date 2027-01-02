@@ -4,58 +4,62 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Portrait from '../components/hero/Portrait';
 import Rotator from '../components/hero/Rotator';
-import ProjectCarousel from '../components/projects/ProjectCarousel';
-import Skills from '../components/skills/Skills';
+import ProjectGallery from '../components/projects/ProjectGallery';
+import LogoCarousel from '../components/skills/LogoCarousel';
 import AutomationDemo from '../components/demo/AutomationDemo';
 import ContactForm from '../components/ContactForm';
 import { site, strengths } from '../data/site';
-import { skillGroups, heroSkills } from '../data/skills';
-import { findImage, projectScreens } from '../lib/images';
+import { aiLogos, codeLogos } from '../data/skills';
+import { findImage, projectGallery, projectScreens } from '../lib/images';
 import '../components/hero/hero.css';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const ads = await Promise.all(
+const cards = await Promise.all(
   projects.map(async ({ id, data }) => ({
     id,
     title: data.title,
     tagline: data.tagline,
+    summary: data.summary,
     points: data.points,
+    role: data.role,
+    client: data.client,
+    quote: data.quote,
+    tools: data.tools,
+    demoUrl: data.demoUrl,
+    codeUrl: data.codeUrl,
     kind: data.kind,
     color: data.color,
     sample: data.sample,
     placeholder: data.placeholder,
     screens: await projectScreens(id),
+    gallery: await projectGallery(id),
   })),
 );
 
-const groups = skillGroups.map((group) => ({
-  name: group.name,
-  skills: group.skills.map(({ name, icon, here = false }) => ({
-    name,
-    path: icon.path,
-    color: `#${icon.hex}`,
-    here,
-    projects: projects
-      .filter(({ data }) => data.tools.includes(name))
-      .map(({ id, data }) => ({ id, title: data.title })),
-  })),
-}));
-const logos = groups
-  .flatMap((group) => group.skills)
-  .filter((skill) => heroSkills.includes(skill.name))
-  .map(({ name, path, color }) => ({ name, path, color }));
-
+const words = site.name.split(' ');
 const photo = await findImage('me', 900);
 const hasResume = existsSync('public/resume.pdf');
 ---
 
 <Base>
-  <section class="hero dark">
+  <section class="hero dark" id="top">
     <div class="wrap">
       <div class="hero-grid">
-        <div>
+        <div class="hero-text">
           <p class="hello">Hi, I’m</p>
-          <h1>{site.name}</h1>
+          <h1 aria-label={site.name} style={`--longest: ${Math.max(...words.map((word) => word.length))}`}>
+            {
+              words.map((word, w) => (
+                <Fragment>
+                  <span class="name-word" aria-hidden="true">
+                    {[...word].map((letter, i) => (
+                      <span class="name-letter" style={`--i: ${words.slice(0, w).join('').length + i}`}>{letter}</span>
+                    ))}
+                  </span>{' '}
+                </Fragment>
+              ))
+            }
+          </h1>
           <p class="lead">{site.lead} <Rotator client:load words={site.builds} /></p>
           <p class="intro">{site.intro}</p>
           <div class="actions">
@@ -64,7 +68,7 @@ const hasResume = existsSync('public/resume.pdf');
             {!hasResume && site.draft && <span class="button ghost slot">Résumé: add resume.pdf</span>}
           </div>
         </div>
-        <Portrait client:load name={site.name} photo={photo} logos={logos} />
+        <div class="reveal right"><Portrait client:load name={site.name} photo={photo} /></div>
       </div>
       <dl class="facts">
         {site.facts.map((fact) => <div><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}
@@ -72,41 +76,46 @@ const hasResume = existsSync('public/resume.pdf');
     </div>
   </section>
 
-  <section class="section dark work" id="work">
-    <div class="wrap section-head">
-      <h2>Things I’ve built</h2>
-      <p>Open any project to see the problem, my decisions and the result.</p>
+  <section class="section" id="work">
+    <div class="wrap recede">
+      <div class="section-head reveal">
+        <h2>Things I’ve built</h2>
+        <p>Client work and my own projects. Pick one to look around inside.</p>
+      </div>
+      <div class="reveal cards"><ProjectGallery client:load projects={cards} /></div>
     </div>
-    <ProjectCarousel client:load projects={ads} />
   </section>
 
-  <section class="section blush" id="skills">
-    <div class="wrap">
-      <div class="section-head">
-        <h2>Skills, and where I used them</h2>
-        <p>Pick a logo to see the work behind it.</p>
+  <section class="section dark" id="skills">
+    <div class="recede">
+      <div class="wrap section-head centered reveal">
+        <h2>What I work with</h2>
+        <p>AI automation first, backed by the software development to make it last.</p>
       </div>
-      <Skills client:visible groups={groups} />
+      <div class="reveal">
+        <LogoCarousel client:load rows={[aiLogos, codeLogos]} />
+      </div>
     </div>
   </section>
 
   <section class="section">
-    <div class="wrap demo-grid">
-      <div class="reveal">
+    <div class="wrap demo-grid recede">
+      <div class="reveal left">
         <h2>Try one of my automations</h2>
         <ul class="strengths">
           {strengths.map((item) => <li><h3>{item.title}</h3><p>{item.text}</p></li>)}
         </ul>
       </div>
-      <AutomationDemo client:visible />
+      <div class="reveal right"><AutomationDemo client:visible /></div>
     </div>
   </section>
 
   <section class="section blush" id="about">
-    <div class="wrap about">
-      <div>
+    <div class="wrap about recede">
+      <div class="reveal left">
         <h2>About me</h2>
         {site.about.map((text) => <p>{text}</p>)}
+        <a class="button" href="/certifications">See my certifications</a>
       </div>
       <ol class="timeline" aria-label="Experience and education">
         {
@@ -125,26 +134,34 @@ const hasResume = existsSync('public/resume.pdf');
 
   <section class="section contact-band" id="contact">
     <div class="wrap contact-grid">
-      <div>
+      <div class="reveal left">
         <h2>Hiring? Let’s talk.</h2>
         <p>Tell me about the role, the team, or a problem you would like solved.</p>
         <p class="direct"><a href={`mailto:${site.email}`}>{site.email}</a></p>
         <p>{site.links.map((link) => <a class="profile" href={link.href}>{link.label}</a>)}</p>
       </div>
-      <ContactForm client:visible email={site.email} />
+      <div class="reveal right"><ContactForm client:visible email={site.email} /></div>
     </div>
   </section>
+  <script>
+    // The intro stays put while the next section slides over it. When the window is too short
+    // to show all of it, it scrolls to its end first.
+    const hero = document.querySelector<HTMLElement>('.hero')!;
+    const pin = () => (hero.style.top = `${Math.min(0, window.innerHeight - hero.offsetHeight)}px`);
+    new ResizeObserver(pin).observe(hero);
+    window.addEventListener('resize', pin);
+  </script>
 </Base>
 
 <style>
-  .work { padding-top: clamp(28px, 3vw, 44px); }
-  .work .section-head { max-width: none; margin-bottom: 30px; }
+  .centered { max-width: none; text-align: center; margin-bottom: 32px; }
 
-  .demo-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.1fr); gap: clamp(36px, 6vw, 88px); align-items: center; }
+  .demo-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.1fr); gap: clamp(32px, 4vw, 56px); align-items: center; }
   .strengths { margin-top: 32px; display: grid; gap: 24px; }
   .strengths p { margin-top: 6px; color: var(--soft); }
 
-  .about { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr); gap: clamp(40px, 7vw, 112px); }
+  .about { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr); gap: clamp(36px, 5vw, 72px); }
+  .about .button { margin-top: 28px; }
   .about > div p { margin-top: 20px; font-size: 1.1rem; max-width: 60ch; }
   .timeline li { position: relative; padding: 0 0 38px 40px; }
   .timeline li:last-child { padding-bottom: 0; }
@@ -155,7 +172,7 @@ const hasResume = existsSync('public/resume.pdf');
   .timeline .place { font-weight: 600; margin-bottom: 6px; }
 
   .contact-band { background: var(--rose); }
-  .contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px clamp(32px, 7vw, 112px); }
+  .contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px clamp(32px, 5vw, 72px); }
   .contact-grid h2 { font-size: clamp(2.3rem, 5vw, 4.2rem); }
   .contact-grid > div p { margin-top: 18px; max-width: 30rem; font-size: 1.1rem; }
   .contact-grid .direct { font-size: 1.35rem; font-weight: 650; overflow-wrap: anywhere; }

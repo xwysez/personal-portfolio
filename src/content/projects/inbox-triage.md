@@ -8,6 +8,7 @@ points:
   - Drafts a reply for a person to approve
 kind: AI automation
 role: Design, build and testing
+client: An online shop
 order: 1
 color: '#ff9d73'
 placeholder: inbox

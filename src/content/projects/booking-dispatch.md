@@ -8,6 +8,7 @@ points:
   - Phone view made for the field
 kind: Web app
 role: Full-stack development
+client: A home services company
 order: 3
 color: '#a8d3f0'
 placeholder: schedule

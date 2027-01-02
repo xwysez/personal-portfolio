@@ -1,0 +1,113 @@
+---
+import Base from '../layouts/Base.astro';
+import CertificateArt from '../components/CertificateArt.astro';
+import { certificates } from '../data/certificates';
+import { findImage } from '../lib/images';
+
+const earned = await Promise.all(
+  certificates
+    .filter((item) => item.status === 'earned')
+    .map(async (item) => ({ ...item, picture: await findImage(`certificates/${item.id}`, 1400) })),
+);
+const upcoming = [
+  { title: 'Studying now', items: certificates.filter((item) => item.status === 'learning') },
+  { title: 'Up next', items: certificates.filter((item) => item.status === 'planned') },
+].filter((group) => group.items.length > 0);
+---
+
+<Base title="Certifications" description="Certifications earned, in progress and planned.">
+  <div class="top dark">
+    <div class="wrap reveal">
+      <h1>Certifications</h1>
+      <p>What I’ve passed, what I’m studying, and what comes next.</p>
+    </div>
+  </div>
+
+  {
+    earned.length > 0 && (
+      <section class="section">
+        <div class="wrap">
+          <h2 class="reveal">Earned</h2>
+          <ul class="earned">
+            {earned.map((item) => (
+              <li class="reveal">
+                <div class="frame">
+                  {item.picture ? <img {...item.picture} alt={`${item.name} certificate`} /> : <CertificateArt />}
+                </div>
+                <div>
+                  <h3>{item.name}</h3>
+                  <p class="issuer">{[item.issuer, item.date].filter(Boolean).join(', ')}{item.sample && ' (sample)'}</p>
+                  <p>{item.covers}</p>
+                  {item.verifyUrl && <a class="button" href={item.verifyUrl}>Verify this certificate</a>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    upcoming.length > 0 && (
+      <section class="section blush">
+        <div class="wrap upcoming">
+          {upcoming.map((group) => (
+            <div class="group">
+              <h2 class="reveal">{group.title}</h2>
+              <ul>
+                {group.items.map((item) => (
+                  <li class="reveal">
+                    <h3>{item.name}</h3>
+                    <p class="issuer">{[item.issuer, item.date].filter(Boolean).join(', ')}{item.sample && ' (sample)'}</p>
+                    <p>{item.covers}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section band">
+    <div class="wrap">
+      <h2>See these skills in real work</h2>
+      <div class="actions">
+        <a class="button" href="/#work">Look at my projects</a>
+        <a class="button ghost" href="/#contact">Contact me</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .top { padding-block: clamp(120px, 14vw, 190px) clamp(90px, 10vw, 140px); }
+  .top h1 { font-size: clamp(2.3rem, 8.4vw, 6.4rem); line-height: 1; letter-spacing: -0.03em; }
+  .top p { margin-top: 20px; color: var(--night-soft); font-size: clamp(1.1rem, 1.8vw, 1.4rem); }
+  .issuer { color: var(--soft); }
+
+  .earned { display: grid; gap: clamp(40px, 6vw, 72px); margin-top: 36px; }
+  .earned li { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
+  .frame { padding: clamp(18px, 4vw, 44px); border-radius: 28px; background: var(--rose); perspective: 1200px; }
+  .frame > :global(*) { width: 100%; height: auto; box-shadow: 0 26px 46px -14px rgb(28 16 32 / 0.5); transform: rotateY(-9deg) rotateX(4deg); transition: transform 0.55s cubic-bezier(0.2, 0.9, 0.2, 1); }
+  .frame:hover > :global(*) { transform: scale(1.04); }
+  .earned h3 { font-size: clamp(1.5rem, 2.6vw, 2.1rem); }
+  .earned p { margin-top: 10px; }
+  .earned .button { margin-top: 22px; }
+
+  .upcoming { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 48px clamp(32px, 5vw, 72px); }
+  .upcoming h2 { font-size: clamp(1.6rem, 2.8vw, 2.2rem); margin-bottom: 20px; }
+  .upcoming ul { display: grid; gap: 14px; }
+  .upcoming li { padding: 24px 26px; border-radius: 20px; background: #fff; }
+  .group:last-child li { background: none; border: 2px dashed #cdb6bf; }
+  .group:only-child li { background: #fff; border: 0; }
+  .upcoming p { margin-top: 6px; }
+
+  .band { background: var(--rose); }
+  .band .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  @media (max-width: 760px) { .earned li { grid-template-columns: minmax(0, 1fr); } }
+</style>

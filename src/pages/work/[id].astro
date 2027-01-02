@@ -21,7 +21,7 @@ const gallery = await projectGallery(project.id);
 
 <Base title={data.title} description={data.summary}>
   <article>
-    <div class="top" style={`--ad: ${data.color}`}>
+    <div class="top" style={`--ad: ${data.color}; view-transition-name: project-${project.id}`}>
       <div class="wrap top-grid">
         <div>
           <a class="back" href="/#work">All work</a>
@@ -43,13 +43,17 @@ const gallery = await projectGallery(project.id);
         <aside>
           <h2>Type</h2>
           <p>{data.kind}</p>
+          {data.client && <><h2>Client</h2><p>{data.client}</p></>}
           <h2>My role</h2>
           <p>{data.role}</p>
           <h2>Built with</h2>
           <ul>{data.tools.map((tool) => <li>{tool}</li>)}</ul>
           {data.sample && <p>This is a sample project, shown as a placeholder.</p>}
         </aside>
-        <div class="prose"><Content /></div>
+        <div class="prose">
+          <Content />
+          {data.quote && <blockquote>“{data.quote.text}” <cite>{data.quote.by}</cite></blockquote>}
+        </div>
       </div>
 
       {(gallery.length > 0 || data.sample) && (
@@ -61,16 +65,19 @@ const gallery = await projectGallery(project.id);
     </div>
   </article>
 
-  <section class="next" style={`--ad: ${next.data.color}`}>
+  <section class="next" style={`--ad: ${next.data.color}; view-transition-name: project-${next.id}`}>
     <a class="wrap" href={`/work/${next.id}`}>
-      <span>Next project</span>
-      <strong>{next.data.title}</strong>
+      <span>
+        <span>Next project</span>
+        <strong>{next.data.title}</strong>
+      </span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"></path></svg>
     </a>
   </section>
 </Base>
 
 <style>
-  .top { background: var(--ad); padding-block: clamp(24px, 4vw, 56px) clamp(64px, 8vw, 112px); overflow: clip; }
+  .top { background: var(--ad); padding-block: clamp(92px, 9vw, 120px) clamp(64px, 8vw, 104px); overflow: clip; }
   .top-grid { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); gap: clamp(48px, 7vw, 104px); align-items: center; }
   .top h1 { margin-block: 14px 20px; font-size: clamp(2.3rem, 4.6vw, 4rem); }
   .top p { font-size: 1.2rem; max-width: 32rem; }
@@ -78,7 +85,7 @@ const gallery = await projectGallery(project.id);
   .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 
   .sheet { background: var(--paper); padding-block: clamp(48px, 7vw, 96px); }
-  .body { display: grid; grid-template-columns: 220px minmax(0, 68ch); gap: clamp(32px, 7vw, 112px); }
+  .body { display: grid; grid-template-columns: 200px minmax(0, 68ch); gap: clamp(32px, 6vw, 88px); }
   aside h2 { font-size: 1rem; letter-spacing: 0; font-stretch: 100%; margin-bottom: 4px; }
   aside p, aside ul { color: var(--soft); margin-bottom: 24px; }
   .prose :global(h2) { font-size: 1.75rem; margin-block: 44px 14px; }
@@ -90,10 +97,17 @@ const gallery = await projectGallery(project.id);
   .gallery img { width: 100%; height: auto; border-radius: 16px; }
   .empty { display: grid; place-items: center; aspect-ratio: 16 / 10; padding: 16px; text-align: center; border: 2px dashed var(--line); border-radius: 16px; background: var(--blush); color: var(--soft); }
 
+  blockquote { margin: 40px 0 0; padding: 26px 28px; border-radius: 20px; background: var(--blush); font-size: 1.25rem; line-height: 1.4; }
+  cite { display: block; margin-top: 10px; color: var(--soft); font-style: normal; font-size: 1rem; }
+
+  .top, .next { view-transition-class: project; }
   .next { background: var(--ad); }
-  .next a { display: block; padding-block: clamp(40px, 5vw, 72px); text-decoration: none; }
-  .next a:hover strong { text-decoration: underline; text-decoration-thickness: 3px; }
-  .next span { display: block; margin-bottom: 6px; }
+  .next a { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-block: clamp(40px, 5vw, 72px); text-decoration: none; }
+  .next strong { display: block; transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.2, 1); }
+  .next svg { flex: none; width: 76px; padding: 22px; border-radius: 50%; background: var(--ink); fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.2, 1); }
+  .next a:hover strong { transform: translateX(10px); }
+  .next a:hover svg { transform: translateX(8px) scale(1.14); }
+  .next span span { display: block; margin-bottom: 6px; }
   .next strong { font-size: clamp(1.6rem, 3.4vw, 2.8rem); font-stretch: 116%; line-height: 1.1; letter-spacing: -0.015em; }
 
   @media (max-width: 860px) {

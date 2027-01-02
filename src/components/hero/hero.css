@@ -1,8 +1,17 @@
-.hero { background: var(--night); color: #fff; padding-block: clamp(20px, 3vw, 44px) 0; overflow: clip; }
-.hero-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: clamp(36px, 6vw, 96px); align-items: center; }
-.hero h1 { font-size: clamp(3rem, 7.4vw, 6.4rem); line-height: 0.96; letter-spacing: -0.03em; font-stretch: 122%; font-weight: 750; }
+.hero { background: var(--night); color: #fff; 
+  --sheet: clamp(28px, 4vw, 48px); /* How far the next section overlaps this one. */
+  position: sticky; display: flex; min-height: calc(100svh + var(--sheet)); padding-block: 88px var(--sheet);
+}
+/* Wider than the other sections, and spread from the menu to the bottom edge. */
+.hero > .wrap { display: flex; flex-direction: column; width: min(1480px, 100% - clamp(32px, 9vw, 160px)); }
+.hero-grid { flex: 1; }
+.hero-text { container-type: inline-size; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.8fr); gap: clamp(32px, 4vw, 56px); align-items: center; }
+.hero h1 { 
+  /* As big as the window allows, but never wider than its longest word can fit. */
+  font-size: clamp(2.6rem, min(17vw, 17svh, 100cqi / (var(--longest) * 0.78)), 10rem); line-height: 0.92; letter-spacing: -0.03em; font-stretch: 122%; font-weight: 750; }
 .hero .hello { font-size: 1.2rem; color: var(--night-soft); margin-bottom: 12px; }
-.hero .lead { margin-top: 24px; font-size: clamp(1.3rem, 2.3vw, 1.85rem); line-height: 1.25; font-weight: 500; }
+.hero .lead { margin-top: 24px; font-size: clamp(1.3rem, 2.1vw, 2.2rem); line-height: 1.25; font-weight: 500; }
 .hero .intro { margin-top: 20px; max-width: 34rem; color: var(--night-soft); font-size: 1.08rem; }
 .hero .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
 .hero .slot { border-style: dashed; color: var(--night-soft); }
@@ -11,11 +20,11 @@
 .rotator > :last-child { display: block; animation: word-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
 @keyframes word-in { from { transform: translateY(45%); opacity: 0.2; } }
 
-.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px clamp(20px, 4vw, 56px); margin-top: clamp(36px, 4.5vw, 60px); padding-block: 26px; border-top: 1px solid var(--night-line); }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px clamp(20px, 4vw, 56px); margin-top: 28px; padding-block: 22px 26px; border-top: 1px solid var(--night-line); }
 .facts dt { color: var(--night-soft); font-size: 0.95rem; }
 .facts dd { font-weight: 600; font-size: 1.08rem; }
 
-.portrait { --x: 0; --y: 0; position: relative; width: min(100%, 420px); aspect-ratio: 5 / 6; margin-inline: auto; perspective: 1000px; }
+.portrait { --x: 0; --y: 0; position: relative; width: min(100%, 520px, 50svh); aspect-ratio: 5 / 6; margin-inline: auto; perspective: 1000px; }
 .portrait > * { transition: transform 0.35s ease-out; }
 .portrait-plane {
   position: absolute; inset: 0; border-radius: 28px; background: var(--rose);
@@ -26,26 +35,35 @@
   transform: rotateY(calc(var(--x) * 9deg)) rotateX(calc(var(--y) * -9deg));
 }
 .portrait-card img, .portrait-card svg { display: block; width: 100%; height: 100%; object-fit: cover; }
-.portrait-chip { position: absolute; transform: translate(calc(var(--x) * var(--depth)), calc(var(--y) * var(--depth))); }
-.portrait-chip > div {
-  display: grid; place-items: center; width: clamp(60px, 6vw, 80px); aspect-ratio: 1;
-  background: #fff; border-radius: 20px; box-shadow: 0 12px 28px rgb(12 4 16 / 0.4);
-  animation: bob 6s ease-in-out infinite alternate;
-}
-.portrait-chip .logo { width: 52%; }
-.chip-0 { --depth: 46px; left: -9%; top: 13%; }
-.chip-1 { --depth: 30px; right: -8%; top: 30%; }
-.chip-1 > div { animation-delay: -2s; }
-.chip-2 { --depth: 58px; left: -6%; bottom: 14%; }
-.chip-2 > div { animation-delay: -3.5s; }
-.chip-3 { --depth: 38px; right: -5%; bottom: 7%; }
-.chip-3 > div { animation-delay: -5s; }
-@keyframes bob { from { transform: translateY(-5px); } to { transform: translateY(7px); } }
 
 @media (max-width: 860px) {
-  .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 52px; }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 48px; }
   .portrait { width: min(74%, 340px); }
+  .hero { padding-top: 104px; }
 }
 @media (max-width: 560px) {
   .facts { grid-template-columns: minmax(0, 1fr); gap: 14px; }
 }
+
+/* The name lands letter by letter, then a ripple runs through it every few seconds. */
+.name-word { display: inline-block; white-space: nowrap; }
+.name-letter { display: inline-block; transition: color 0.2s; }
+.name-letter:hover { color: var(--rose); }
+@media (prefers-reduced-motion: no-preference) {
+  .name-letter {
+    animation:
+      letter-in 0.9s cubic-bezier(0.2, 1.3, 0.4, 1) calc(0.15s + var(--i) * 0.07s) backwards,
+      letter-ripple 6s ease-in-out calc(2.6s + var(--i) * 0.09s) infinite;
+  }
+  .hero-text > :not(h1) { animation: line-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards; animation-delay: 0.1s; }
+  .hero-text > .lead { animation-delay: 0.75s; }
+  .hero-text > .intro { animation-delay: 0.9s; }
+  .hero-text > .actions { animation-delay: 1.05s; }
+  .facts > div { animation: line-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) 1.2s backwards; }
+}
+@keyframes letter-in { from { opacity: 0; transform: translateY(110%) rotate(18deg) scale(0.6); } }
+@keyframes letter-ripple {
+  0%, 14%, 100% { translate: 0 0; color: inherit; }
+  6% { translate: 0 -13%; color: var(--rose); }
+}
+@keyframes line-in { from { opacity: 0; transform: translateY(36px); } }
